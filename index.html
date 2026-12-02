@@ -650,7 +650,7 @@ function chevrons(zi,dir,ox,alpha){ // standing 3D arrows at the turn, as in the
   const z=zi+12;if(z<7)return;const s=Math.max(f/z,3.2),c=P(0,8.5,z,ox),h=6*s,w=3.2*s;
   alpha*=clamp(z/40,.5,1);ctx.lineJoin='miter';ctx.lineCap='butt';
   for(let i=0;i<3;i++){const x=c[0]+dir*(9*f/z+i*4.6*s),y=c[1];
-    [[2.4,'rgba('+C.route+','+(.35*alpha)+')'],[1.5,'rgba('+C.route+','+alpha+')'],[.45,'rgba(255,255,255,'+(.9*alpha)+')']].forEach(l=>{
+    [[2.4,'rgba('+routeRGB()+','+(.35*alpha)+')'],[1.5,'rgba('+routeRGB()+','+alpha+')'],[.45,'rgba(255,255,255,'+(.9*alpha)+')']].forEach(l=>{
       ctx.strokeStyle=l[1];ctx.lineWidth=l[0]*s;ctx.beginPath();ctx.moveTo(x,y-h/2);ctx.lineTo(x+dir*w,y);ctx.lineTo(x,y+h/2);ctx.stroke()})}
 }
 function street(si,camZ,ox,alpha,main){
@@ -677,9 +677,11 @@ function street(si,camZ,ox,alpha,main){
   ctx.globalAlpha=1;
   if(hasX&&zi<260&&zi+30>ZN)chevrons(zi,seg.end==='left'?-1:1,ox,alpha*clamp((260-zi)/40,0,1));
   if(!hasX){const r=seg.len+8-camZ;if(r>8&&r<400){const s=f/r,p=P(24,12,r,ox),q=Math.max(7,2.2*s);
-    ctx.fillStyle='rgba('+C.route+','+(.9*alpha)+')';ctx.beginPath();ctx.arc(p[0],p[1]-q*1.6,q,Math.PI*.85,Math.PI*.15);ctx.lineTo(p[0],p[1]);ctx.fill();
+    ctx.fillStyle='rgba('+routeRGB()+','+(.9*alpha)+')';ctx.beginPath();ctx.arc(p[0],p[1]-q*1.6,q,Math.PI*.85,Math.PI*.15);ctx.lineTo(p[0],p[1]);ctx.fill();
     ctx.fillStyle='rgba(13,20,22,'+(.8*alpha)+')';ctx.beginPath();ctx.arc(p[0],p[1]-q*1.6,q*.38,0,7);ctx.fill()}}
 }
+// Road arrows and the destination pin turn blue in self driving, gold when the rider is driving.
+function routeRGB(){return st&&st.assist?'74,168,255':C.route}
 function draw(){
   ctx.clearRect(0,0,W,H);if(G){G.frame();return}
   base();
@@ -756,7 +758,9 @@ function live(){
     $('navLabel').textContent=k<0?n[1]:n[1].slice(0,k+3);$('navLabel').classList.toggle('solo',k<0);$('navDist').textContent=k<0?'':n[1].slice(k+4)}
   const s=String(Math.round(st.speed));if(s!==spKey){spKey=s;$('limit').classList.toggle('over',+s>25);$('hudSpeed').textContent=s;$('dispSpeed').textContent=s}
 }
+let lastAssist=null;
 function render(){
+  if(st&&st.assist!==lastAssist){lastAssist=st.assist;if(!st.running&&W)setTimeout(draw,0)}
   const L=st.hazard||st.left,R=st.hazard||st.right;
   [['sigL','sigLText','padL',L,'Left'],['sigR','sigRText','padR',R,'Right']].forEach(a=>{
     $(a[0]).classList.toggle('on',a[3]);$(a[1]).hidden=!a[3];
@@ -850,7 +854,7 @@ function assist(){
   if(!need())return;
   if(takeover())return;
   if(st.obs){toast('Self driving is unavailable until the obstacle is passed.');return}
-  st.assist=!st.assist;if(st.assist)st.cruise=CRUISE;
+  st.assist=!st.assist;if(st.assist)st.cruise=CRUISE;if(!st.running)setTimeout(draw,0);
   toast(st.assist?'Self driving on. Stay attentive. Steer or brake to take over.':'Manual riding. You are in full control.');render()}
 let ac;
 function tone(fr,dur){if(!remoteDisplay())playTone(fr,dur);emitSnd(['tone',fr,dur])}
@@ -1114,10 +1118,10 @@ function make3d(){
       let a=st.turn?clamp(1-st.turn.t*2.5,0,1):clamp((260-(seg.len-st.z))/40,0,1);
       if(p&&a>0){const s=Math.max(p[2],3.2),h=6*s,w=3.2*s;a*=clamp(p[3]/40,.5,1);ctx.lineJoin='miter';ctx.lineCap='butt';
         for(let i=0;i<3;i++){const x=p[0]+d*i*4.6*s,y=p[1];
-          [[2.4,'rgba('+C.route+','+(.35*a)+')'],[1.5,'rgba('+C.route+','+a+')'],[.45,'rgba(255,255,255,'+(.9*a)+')']].forEach(l=>{
+          [[2.4,'rgba('+routeRGB()+','+(.35*a)+')'],[1.5,'rgba('+routeRGB()+','+a+')'],[.45,'rgba(255,255,255,'+(.9*a)+')']].forEach(l=>{
             ctx.strokeStyle=l[1];ctx.lineWidth=l[0]*s;ctx.beginPath();ctx.moveTo(x,y-h/2);ctx.lineTo(x+d*w,y);ctx.lineTo(x,y+h/2);ctx.stroke()})}}
     }else{const e=at(si,seg.len+8,24),p=pr(e.x,12,e.z,q);
-      if(p&&p[3]<400){const r=Math.max(7,2.2*p[2]);ctx.fillStyle='rgba('+C.route+',.9)';ctx.beginPath();ctx.arc(p[0],p[1]-r*1.6,r,Math.PI*.85,Math.PI*.15);ctx.lineTo(p[0],p[1]);ctx.fill();
+      if(p&&p[3]<400){const r=Math.max(7,2.2*p[2]);ctx.fillStyle='rgba('+routeRGB()+',.9)';ctx.beginPath();ctx.arc(p[0],p[1]-r*1.6,r,Math.PI*.85,Math.PI*.15);ctx.lineTo(p[0],p[1]);ctx.fill();
         ctx.fillStyle='rgba(13,20,22,.8)';ctx.beginPath();ctx.arc(p[0],p[1]-r*1.6,r*.38,0,7);ctx.fill()}}
     if(st.ped&&st.ped.active&&!st.turn){const b=at(si,st.z+st.ped.d,st.ped.x),p=pr(b.x,0,b.z,q);if(p)brackets(p[0],p[1],p[2],1.9,6.4,'#ff7a66')}
     if(st.obs){const b=at(si,st.z+st.obs.d,0),p=pr(b.x,0,b.z,q);if(p)brackets(p[0],p[1],p[2],7,4.6,'#ff4b3e')}
