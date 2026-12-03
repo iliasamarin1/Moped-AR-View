@@ -37,6 +37,8 @@ All three devices need internet access. The ride state is relayed through a publ
 
 The route always ends at the pharmacy ("Pharmacy in 180 ft", "You have arrived at the pharmacy").
 
+Obstacle scenario: with self driving on, the rider gets the takeover alert, and after taking over the moped steers around the barrier by itself. Started in manual, there is no automatic swerve: the moped stops before the barrier unless the wizard steers left around it (hold the left arrow).
+
 Keyboard shortcuts on the controller: hold the left and right arrows to steer (the wheel turns further the longer you hold), A and D for the left and right blinkers, hold up arrow for gas and down arrow for brake, F self driving, H hazard, B horn, O power, G rider took over, S start or pause, P pedestrian, T obstacle, Q and E blind spots.
 
 Power: the button on the steering column below the wheel (or O) switches the moped on and off. When it is off the rider's AR display and phone go dark and every other control is ignored. The moped must be stopped before it can be switched off.

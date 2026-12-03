@@ -700,7 +700,8 @@ function step(dt){
     if(!st.assist&&!st.armed)target=Math.min(target,Math.max(0,dist*.8));}
   if(st.ped&&st.ped.active){const d=st.ped.d;target=Math.min(target,d>56?6:d>42?3:0)}
   const o=st.obs;
-  if(o){if(o.phase==='request')target=Math.min(target,8);else if(o.phase==='stopped')target=0;else if(o.d>-10&&o.d<70)target=Math.min(target,9)}
+  if(o){if(o.phase==='request')target=Math.min(target,8);else if(o.phase==='stopped')target=0;else if(o.d>-10&&o.d<70){target=Math.min(target,9);
+    if(!o.auto&&o.d>0&&st.lat>-7)target=Math.min(target,st.turnIn<-.3?4:Math.max(0,(o.d-12)*.8))}}
   const rate=st.speed>target?(st.brake?12:7):(st.gas?5:3.5);
   st.speed+=clamp(target-st.speed,-rate*dt,rate*dt);
   const dz=st.speed*1.4667*PACE*dt;st.z+=dz;walk+=dt;
@@ -736,6 +737,9 @@ function obstacle(o,dt,dz){
     if(o.t<=0||o.d<30){o.phase='stopped';st.hazard=true;st.autoHaz=true;st.left=st.right=false;tone(330,.5);
       $('tkTitle').textContent='Stopping safely';$('tkSub').textContent='No takeover detected. Hold the grips or press Self driving to continue.';
       $('live').textContent='No takeover detected. Stopping safely with hazard lights on.';render()}
+  }else if(o.phase==='manual'&&!o.auto){
+    if(o.d<-8&&!o.passed){o.passed=true;$('tk').hidden=true;toast('Obstacle passed.')}
+    if(o.d<-30){st.obs=null;render()}
   }else if(o.phase==='manual'){
     const sm=t=>t*t*(3-2*t),a=clamp((45-o.d)/22,0,1),b=clamp((-8-o.d)/22,0,1),tgt=-9*sm(a)*(1-sm(b));
     const dx=clamp(tgt-st.camX,-dz*.7,dz*.7);st.camX+=dx;
@@ -884,11 +888,11 @@ function obs(){
   if(st.obs||st.ped){note('Another scenario is already running.');return}
   if(st.turn||seg.len-st.z<100){note('Not enough straight road here. Try the takeover scenario just after a turn.');return}
   const auto=st.assist;
-  st.obs={d:70,phase:auto?'request':'manual',t:5,beep:0,n:0};
+  st.obs={d:70,phase:auto?'request':'manual',auto,t:5,beep:0,n:0};
   $('tk').hidden=false;$('tk').classList.toggle('soft',!auto);
   $('tkTitle').textContent=auto?'Take over now':'Obstacle ahead';
   $('tkSub').textContent=auto?'':'You are in control. Steer around it.';
-  if(!auto)tone(660,.2);
+  if(!auto){tone(660,.2);note('Obstacle in manual: the moped will stop before it unless you steer left around it.')}
   if(!st.running){st.running=true;st.started=true;last=0}
   $('live').textContent=auto?'Take over now. Obstacle ahead.':'Obstacle ahead. You are in control.';render();
 }
