@@ -443,7 +443,7 @@ body{background:var(--bar);color:var(--bar-ink);font-family:var(--font);overflow
         <button id="pGas" class="pedal gas" type="button" aria-pressed="false"><span>Gas</span><kbd>&uarr;</kbd></button>
         <button id="wTake" type="button"><span>Rider took over</span><kbd>G</kbd></button>
       </div>
-      <p class="hint">Click the wheel: blinker paddles, hazard, horn, self driving, grips (rider took over). Drag the slider to turn the wheel; it springs back when you let go. Hold a pedal to slow down or speed up. Keys: &larr; &rarr; steer (hold), A D blinkers, &uarr; gas, &darr; brake, H hazard, B horn, F self driving, O power.</p>
+      <p class="hint">Click the wheel: blinker paddles, hazard, horn, self driving, grips (rider took over). Drag the slider to turn the wheel; it springs back when you let go. Hold a pedal to slow down or speed up. Keys: &larr; &rarr; steer (hold to turn further), A D blinkers, &uarr; gas, &darr; brake, H hazard, B horn, F self driving, O power.</p>
     </section>
     <section><h2>Session log</h2><ol class="log" id="log"></ol></section>
   </aside>
@@ -709,7 +709,7 @@ function step(dt){
     if(!st.armed&&k>=.3&&dist<=70){st.armed=dir;logit('Rider steered '+seg.end+'. The moped will take the '+seg.end+' turn.',true);render()}
     else if(st.armed&&k<=-.3){st.armed=0;logit('Turn cancelled: steered the other way.',true);render()}
     if(st.z>seg.len)st.z=seg.len}
-  if(st.turnIn&&!st.turn)st.lat=clamp(st.lat+st.turnIn*dz*1.2,-16,4.5);
+  if(st.turnIn&&!st.turn)st.lat=clamp(st.lat+st.turnIn*Math.abs(st.turnIn)*dz*1.2,-16,4.5);
   ['left','right'].forEach(k=>{if(st.blind[k]>0){st.blind[k]-=dt;if(st.blind[k]<=0){st.blind[k]=0;toast((k==='left'?'Left':'Right')+' side clear.');render()}}});
   if(o)obstacle(o,dt,dz);
   if(st.ped){st.ped.d-=dz;st.ped.x-=4.2*dt;
@@ -823,7 +823,7 @@ function predict(dt){
   st.z=seg.end==='arrive'?Math.min(st.z+dz,seg.len):st.turn?st.z+dz:Math.min(st.z+dz,seg.len+(st.assist?1:0));
   if(st.ped){st.ped.d-=dz;st.ped.x-=4.2*dt}
   if(st.obs)st.obs.d-=dz;
-  if(st.turnIn&&!st.turn)st.lat=clamp(st.lat+st.turnIn*dz*1.2,-16,4.5);
+  if(st.turnIn&&!st.turn)st.lat=clamp(st.lat+st.turnIn*Math.abs(st.turnIn)*dz*1.2,-16,4.5);
 }
 let lastSeq=0,lastBoot='',minD=1e12,gotState=false;
 function apply(m){
@@ -978,8 +978,9 @@ const letGo=()=>{if(!sliding)return;sliding=false;sl.value=0;setSteer(0);sl.blur
 sl.addEventListener('blur',()=>{if(!sliding){sl.value=0;setSteer(0)}});
 sl.addEventListener('keyup',()=>{sl.value=0;setSteer(0)});
 [['arrowleft',-1],['arrowright',1]].forEach(a=>{
-  document.addEventListener('keydown',e=>{if(!FOLLOW&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.key.toLowerCase()===a[0]&&!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)){e.preventDefault();sl.value=a[1]*100;setSteer(a[1])}});
-  document.addEventListener('keyup',e=>{if(e.key.toLowerCase()===a[0]){sl.value=0;setSteer(0)}})});
+  document.addEventListener('keydown',e=>{if(!FOLLOW&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.key.toLowerCase()===a[0]&&!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)){e.preventDefault();steerKey=a[1];keyMode=true}});
+  document.addEventListener('keyup',e=>{if(e.key.toLowerCase()===a[0]&&steerKey===a[1])steerKey=0})});
+window.addEventListener('blur',()=>{steerKey=0});
 Object.assign(act,{s:run,p:ped,t:obs,q:()=>blind('left'),e:()=>blind('right')});
 function link(c){
   try{localStorage.setItem('mopedLinkCode',c)}catch(e){}
@@ -1102,7 +1103,7 @@ function make3d(){
   function pose(){
     if(st.turn){const t=clamp(st.turn.t,0,1),p=t*t*(3-2*t),d=st.turn.dir,Rr=d<0?18:6,e=at(st.seg,SEGS[st.seg].len,(st.turn.lat0||0)*(1-p)),a=p*Math.PI/2,c=Math.cos(a),s=Math.sin(a);
       return{x:e.x+e.rx*d*Rr*(1-c)+e.hx*Rr*s,z:e.z+e.rz*d*Rr*(1-c)+e.hz*Rr*s,hx:e.hx*c+e.rx*d*s,hz:e.hz*c+e.rz*d*s}}
-    const q=at(st.seg,st.z,st.camX+st.lat),a=st.turnIn*.6,c=Math.cos(a),sn=Math.sin(a);
+    const q=at(st.seg,st.z,st.camX+st.lat),a=.6*st.turnIn*Math.abs(st.turnIn),c=Math.cos(a),sn=Math.sin(a);
     return{x:q.x,z:q.z,hx:q.hx*c+q.rx*sn,hz:q.hz*c+q.rz*sn};
   }
   const V=new T.Vector3();
@@ -1140,8 +1141,17 @@ function make3d(){
       R.render(scene,cam);overlay(q);
     }};
 }
+let steerKey=0,keyMode=false,keySteer=0;
+function easeSteer(dt){        // about 1 s to reach full lock while held, about 0.5 s to centre when released
+  if(!keyMode||FOLLOW)return;
+  const rate=steerKey?(Math.sign(steerKey)!==Math.sign(keySteer)&&keySteer?2.2:1):2;
+  keySteer+=clamp(steerKey-keySteer,-rate*dt,rate*dt);
+  if(!steerKey&&Math.abs(keySteer)<.01){keySteer=0;keyMode=false}
+  $('steer').value=Math.round(keySteer*100);setSteer(keySteer);
+}
 function tick(now){
   const dt=last?Math.min(.05,(now-last)/1000):0;last=now;
+  easeSteer(dt);
   if(!FOLLOW){if(st.running){step(dt);live();draw();send(now)}else if(now-lastSend>250)send(now)}
   else if(gotState&&st.running&&st.power){predict(dt);if(PHONE)phoneDraw();else{live();draw()}}
   const b=Math.floor(now/420)%2===0;if(b!==blinkOn){blinkOn=b;document.documentElement.classList.toggle('blink',b)}
