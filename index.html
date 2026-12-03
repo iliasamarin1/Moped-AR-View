@@ -443,7 +443,7 @@ body{background:var(--bar);color:var(--bar-ink);font-family:var(--font);overflow
         <button id="pGas" class="pedal gas" type="button" aria-pressed="false"><span>Gas</span><kbd>&uarr;</kbd></button>
         <button id="wTake" type="button"><span>Rider took over</span><kbd>G</kbd></button>
       </div>
-      <p class="hint">Click the wheel: blinker paddles, hazard, horn, self driving, grips (rider took over). Drag the slider to turn the wheel; it springs back when you let go. Hold a pedal to slow down or speed up. Keys: &larr; &rarr; blinkers, Z X steer, H hazard, B horn, A self driving, O power, &uarr; gas, &darr; brake.</p>
+      <p class="hint">Click the wheel: blinker paddles, hazard, horn, self driving, grips (rider took over). Drag the slider to turn the wheel; it springs back when you let go. Hold a pedal to slow down or speed up. Keys: &larr; &rarr; steer (hold), A D blinkers, &uarr; gas, &darr; brake, H hazard, B horn, F self driving, O power.</p>
     </section>
     <section><h2>Session log</h2><ol class="log" id="log"></ol></section>
   </aside>
@@ -926,7 +926,7 @@ function bind(id,fn){const el=$(id);
   el.addEventListener('click',go);
   el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();go()}});
   return go}
-const act={ArrowLeft:bind('padL',()=>signal('left')),ArrowRight:bind('padR',()=>signal('right')),h:bind('btnHazard',hazard),a:bind('btnAssist',assist)};
+const act={a:bind('padL',()=>signal('left')),d:bind('padR',()=>signal('right')),h:bind('btnHazard',hazard),f:bind('btnAssist',assist)};
 act.b=bind('btnHorn',horn);
 $('btnRun').addEventListener('click',run);$('btnPed').addEventListener('click',ped);$('btnObs').addEventListener('click',obs);$('btnBL').addEventListener('click',()=>blind('left'));$('btnBR').addEventListener('click',()=>blind('right'));$('grips').addEventListener('click',takeover);$('btnReset').addEventListener('click',reset);
 act.g=()=>{if(!takeover())note('No takeover is pending.')};$('wTake').addEventListener('click',act.g);
@@ -977,8 +977,8 @@ const letGo=()=>{if(!sliding)return;sliding=false;sl.value=0;setSteer(0);sl.blur
 ['pointerup','pointercancel','mouseup','touchend','touchcancel'].forEach(t=>document.addEventListener(t,letGo));
 sl.addEventListener('blur',()=>{if(!sliding){sl.value=0;setSteer(0)}});
 sl.addEventListener('keyup',()=>{sl.value=0;setSteer(0)});
-[['z',-1],['x',1]].forEach(a=>{
-  document.addEventListener('keydown',e=>{if(!FOLLOW&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.key.toLowerCase()===a[0]&&!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)){sl.value=a[1]*100;setSteer(a[1])}});
+[['arrowleft',-1],['arrowright',1]].forEach(a=>{
+  document.addEventListener('keydown',e=>{if(!FOLLOW&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.key.toLowerCase()===a[0]&&!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)){e.preventDefault();sl.value=a[1]*100;setSteer(a[1])}});
   document.addEventListener('keyup',e=>{if(e.key.toLowerCase()===a[0]){sl.value=0;setSteer(0)}})});
 Object.assign(act,{s:run,p:ped,t:obs,q:()=>blind('left'),e:()=>blind('right')});
 function link(c){

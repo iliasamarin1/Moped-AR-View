@@ -37,11 +37,11 @@ All three devices need internet access. The ride state is relayed through a publ
 
 The route always ends at the pharmacy ("Pharmacy in 180 ft", "You have arrived at the pharmacy").
 
-Keyboard shortcuts on the controller: left and right arrows for blinkers, hold up arrow for gas and down arrow for brake, H hazard, B horn, A self driving, G rider took over, S start or pause, P pedestrian, T obstacle, Q and E blind spots.
+Keyboard shortcuts on the controller: hold the left and right arrows to steer, A and D for the left and right blinkers, hold up arrow for gas and down arrow for brake, F self driving, H hazard, B horn, O power, G rider took over, S start or pause, P pedestrian, T obstacle, Q and E blind spots.
 
 Power: the button on the steering column below the wheel (or O) switches the moped on and off. When it is off the rider's AR display and phone go dark and every other control is ignored. The moped must be stopped before it can be switched off.
 
-Steering: drag the slider under the wheel (or hold Z or X for full lock) to turn the wheel, up to half a turn each way. The rider's view swings and the moped drifts across the lane while it is moving; the slider springs back when released. In manual mode the moped slows to a stop at each junction and waits until the wizard steers toward the turn. A short flick of the slider (or Z/X) toward the turn is enough, on the approach or while waiting; the moped remembers it and takes the corner. Holding the steer makes the turn quicker, and steering the other way cancels it. With self driving on, it takes the turns by itself. Steering while self driving is on switches to manual.
+Steering: drag the slider under the wheel (or hold the left or right arrow for full lock) to turn the wheel, up to half a turn each way. The rider's view swings and the moped drifts across the lane while it is moving; the slider springs back when released. In manual mode the moped slows to a stop at each junction and waits until the wizard steers toward the turn. A short flick of the slider (or a tap of the left or right arrow) toward the turn is enough, on the approach or while waiting; the moped remembers it and takes the corner. Holding the steer makes the turn quicker, and steering the other way cancels it. With self driving on, it takes the turns by itself. Steering while self driving is on switches to manual.
 
 Pedals: holding gas speeds up (to 30 mph; the limit ring turns red above 25) and starts the journey if it has not started. Holding brake slows to a stop. Braking while self driving is on switches to manual, and braking during a takeover request counts as taking over.
 
