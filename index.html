@@ -77,8 +77,6 @@ body{background:var(--bar);color:var(--bar-ink);font-family:var(--font);overflow
 .panel .pedal[aria-pressed="true"]{background-color:#1d8a4c;border-color:#1d8a4c;transform:translateY(3px)}
 .panel .pedal.brake[aria-pressed="true"]{background-color:var(--hazard);border-color:var(--hazard)}
 .hint{margin:8px 0 0;font-size:13px;color:#4b524e}
-.panel .req{display:block;font-size:12px;font-weight:400;opacity:.75}
-.panel #btnObs.na{opacity:.5}
 .steer{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:13px;font-weight:700}
 .steer input{flex:1;height:30px;accent-color:var(--bar-ink);cursor:grab}
 #wheel.steering{transition:none}
@@ -340,7 +338,7 @@ body{background:var(--bar);color:var(--bar-ink);font-family:var(--font);overflow
     </div></section>
     <section><h2>Emergency scenarios</h2><div class="grid">
       <button id="btnPed" type="button" aria-pressed="false"><span>Pedestrian crossing</span><kbd>P</kbd></button>
-      <button id="btnObs" type="button" aria-pressed="false" title="Only runs with self driving on"><span>Obstacle, take over<small class="req">self driving only</small></span><kbd>T</kbd></button>
+      <button id="btnObs" type="button" aria-pressed="false"><span>Obstacle, take over</span><kbd>T</kbd></button>
       <button id="btnBL" type="button" aria-pressed="false"><span>Vehicle in left blind spot</span><kbd>Q</kbd></button>
       <button id="btnBR" type="button" aria-pressed="false"><span>Vehicle in right blind spot</span><kbd>E</kbd></button>
     </div></section>
@@ -782,7 +780,6 @@ function render(){
   $('simState').textContent=!st.power?'Powered off':st.arrived?'Arrived':st.running?'Riding':st.started?'Paused':'Paused at start';
   $('tbState').classList.toggle('live',st.running);
   [['pBrake',st.brake],['pGas',st.gas],['btnPed',!!st.ped],['btnObs',!!st.obs],['btnBL',st.blind.left>0],['btnBR',st.blind.right>0]].forEach(a=>$(a[0]).setAttribute('aria-pressed',!!a[1]));
-  $('btnObs').classList.toggle('na',!st.assist&&!st.obs);
   stage.classList.toggle('off',!st.power);wheel.classList.toggle('off',!st.power);wheel.classList.toggle('auto',st.assist&&!pend&&st.power);$('offTag').hidden=st.power;
   $('btnPower').classList.toggle('on',st.power);$('btnPower').setAttribute('aria-pressed',st.power);$('pPower').setAttribute('aria-pressed',st.power);$('pwrText').textContent=st.power?'Power is on':'Power is off';
   $('dispMode').textContent=pend?'TAKE OVER':st.assist?'Self driving':'Manual';$('wTake').classList.toggle('call',pend);
@@ -884,7 +881,6 @@ function obs(){
   if(!need())return;
   const seg=SEGS[st.seg];
   if(st.arrived){note('Journey is complete. Reset the demo to run the takeover scenario.');return}
-  if(!st.assist){note('The obstacle scenario only runs with self driving on. Press Self driving (F) first.');return}
   if(st.obs||st.ped){note('Another scenario is already running.');return}
   if(st.turn||seg.len-st.z<100){note('Not enough straight road here. Try the takeover scenario just after a turn.');return}
   const auto=st.assist;
